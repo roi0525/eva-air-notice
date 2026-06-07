@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EVA Air BR159 Flight Notice</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans KR', 'Segoe UI', sans-serif; background: #fff; color: #1a1a1a; }
+
+  .wrap { max-width: 720px; margin: 0 auto; border: 1px solid #ddd; border-radius: 12px; overflow: hidden; }
+
+  /* ── 헤더 ── */
+  .header {
+    background: #1a3a5c;
+    color: #fff;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .header-ico { font-size: 22px; }
+  .header h1 { font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .header p  { font-size: 11px; opacity: .75; margin-top: 1px; }
+
+  /* ── 노란 요약 배너 ── */
+  .alert-bar {
+    background: #fffbea;
+    border-bottom: 1px solid #f0d44a;
+    padding: 12px 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 4px;
+    text-align: center;
+  }
+  .alert-item .lbl { font-size: 10px; color: #7a6000; text-transform: uppercase; letter-spacing: .05em; }
+  .alert-item .val { font-size: 20px; font-weight: 700; color: #c0392b; margin-top: 1px; }
+  .alert-item .val.sm { font-size: 15px; color: #3d2e00; }
+  .alert-item .sub { font-size: 10px; color: #7a6000; margin-top: 1px; }
+
+  /* ── 섹션 공통 ── */
+  .section { padding: 16px 20px; border-bottom: 1px solid #eee; }
+  .section:last-child { border-bottom: none; }
+  .sec-label {
+    font-size: 10px; font-weight: 600; letter-spacing: .08em;
+    color: #888; text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  /* ── 공지 아코디언 ── */
+  .notice { border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 8px; overflow: hidden; }
+  .notice-hd {
+    padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; user-select: none; background: #fff;
+  }
+  .notice-hd:hover { background: #f9fafb; }
+  .notice-tag { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
+  .badge {
+    font-size: 10px; padding: 2px 8px; border-radius: 99px; font-weight: 600;
+  }
+  .badge-new { background: #fee2e2; color: #b91c1c; }
+  .badge-old { background: #f3f4f6; color: #6b7280; }
+  .notice-time { font-size: 11px; color: #9ca3af; }
+  .chev { font-size: 13px; color: #9ca3af; transition: transform .2s; display: inline-block; }
+  .chev.open { transform: rotate(180deg); }
+
+  .notice-bd { display: none; padding: 0 14px 14px; }
+  .notice-bd.open { display: block; }
+
+  .info-box {
+    background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 6px;
+    padding: 9px 12px; font-size: 12px; color: #0c4a6e; margin-bottom: 8px; line-height: 1.6;
+  }
+  .info-box strong { font-weight: 700; }
+  .warn-box {
+    background: #fffbeb; border-left: 3px solid #f59e0b;
+    border-radius: 0 6px 6px 0; padding: 8px 12px;
+    font-size: 12px; color: #78350f; line-height: 1.6; margin-bottom: 8px;
+  }
+  .lang-div {
+    font-size: 10px; color: #9ca3af;
+    display: flex; align-items: center; gap: 6px;
+    margin: 8px 0 4px;
+  }
+  .lang-div::before, .lang-div::after { content:''; flex:1; height:1px; background:#e5e7eb; }
+  .notice-bd p { font-size: 12px; line-height: 1.7; color: #374151; margin-bottom: 4px; }
+
+  /* ── 스텝 카드 ── */
+  .steps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .step-card {
+    border: 1px solid #e5e7eb; border-radius: 8px;
+    padding: 12px; background: #fff;
+  }
+  .step-num { font-size: 10px; font-weight: 600; color: #9ca3af; letter-spacing: .06em; margin-bottom: 5px; }
+  .step-ico { font-size: 22px; margin-bottom: 4px; }
+  .step-ttl { font-size: 13px; font-weight: 600; color: #1a1a1a; margin-bottom: 5px; }
+  .step-desc { font-size: 11px; color: #6b7280; line-height: 1.6; }
+  .step-desc strong { color: #1a1a1a; font-weight: 600; }
+
+  /* ── 호텔 ── */
+  .hotel-card {
+    border: 1px solid #e5e7eb; border-radius: 8px;
+    padding: 12px 14px; background: #fff;
+  }
+  .hotel-name { font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 6px; }
+  .hotel-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: #6b7280; }
+  .hotel-meta span { display: flex; align-items: center; gap: 4px; }
+
+  /* ── 링크 ── */
+  .link-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .link-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; padding: 7px 13px;
+    border-radius: 6px; border: 1px solid #d1d5db;
+    color: #374151; text-decoration: none; background: #fff;
+  }
+  .link-btn:hover { background: #f9fafb; border-color: #9ca3af; }
+
+  @media (max-width: 480px) {
+    .alert-bar { grid-template-columns: 1fr 1fr; }
+    .alert-bar > .alert-item:last-child { grid-column: 1 / -1; border-top: 1px solid #f0d44a; padding-top: 8px; }
+    .steps-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 헤더 -->
+  <div class="header">
+    <div class="header-ico">✈️</div>
+    <div>
+      <h1>EVA Air — Incheon Airport Flight Notice</h1>
+      <p>長榮航空 仁川機場 항공편 안내 &nbsp;|&nbsp; 長榮航空仁川機場航班資訊</p>
+    </div>
+  </div>
+
+  <!-- 핵심 정보 배너 -->
+  <div class="alert-bar">
+    <div class="alert-item">
+      <div class="lbl">편명 / Flight No.</div>
+      <div class="val">BR159D</div>
+    </div>
+    <div class="alert-item">
+      <div class="lbl">출발 / Departure</div>
+      <div class="val">11:15</div>
+    </div>
+    <div class="alert-item">
+      <div class="lbl">체크인 카운터 / Check-in</div>
+      <div class="val sm">D19 – D27</div>
+      <div class="sub">08:30 ~ 10:15</div>
+    </div>
+  </div>
+
+  <!-- 공지사항 -->
+  <div class="section">
+    <div class="sec-label">🔔 공지사항 / Notices</div>
+
+    <!-- Notice 3 (기본 열림) -->
+    <div class="notice">
+      <div class="notice-hd" onclick="toggle(this)">
+        <div class="notice-tag">
+          <span class="badge badge-new">최신 LATEST</span>
+          Notice 3 &nbsp;—&nbsp; 2026/05/31 &nbsp;01:00
+        </div>
+        <span class="chev open">▼</span>
+      </div>
+      <div class="notice-bd open">
+        <div class="info-box">
+          ✈️ &nbsp;BR159 / 30MAY &nbsp;→&nbsp; <strong>BR159D / 31MAY</strong>
+          &nbsp;&nbsp;|&nbsp;&nbsp; 출발 <strong>11:15</strong>
+          &nbsp;&nbsp;|&nbsp;&nbsp; 카운터 <strong>D19–D27</strong> (08:30~10:15)
+        </div>
+        <div class="warn-box">
+          ⚠️ 항공편 출발 <strong>1시간 전</strong>까지 D19–D27 카운터에서 체크인을 완료해 주시기 바랍니다.
+        </div>
+        <div class="lang-div">中文</div>
+        <p>請於航班起飛前1小時完成於D19-D27櫃台辦理登機手續。</p>
+        <div class="lang-div">English</div>
+        <p>Please complete check-in at counter D19–D27 at least <strong>1 HOUR</strong> before departure.</p>
+      </div>
+    </div>
+
+    <!-- Notice 2 -->
+    <div class="notice">
+      <div class="notice-hd" onclick="toggle(this)">
+        <div class="notice-tag">
+          <span class="badge badge-old">Notice 2</span>
+          2026/05/30 &nbsp;23:00
+        </div>
+        <span class="chev">▼</span>
+      </div>
+      <div class="notice-bd">
+        <div class="lang-div">中文</div>
+        <p>因航空器發生技術故障，本航班無法依原定時刻執行，故取消當日航班，並安排旅客改搭次日航班。有關處理經過及旅客協助措施，請參閱附件「Passenger Instructions for Delayed or Cancelled Flights」。</p>
+        <div class="lang-div">English</div>
+        <p>Due to a technical issue, the flight was cancelled. Passengers were re-accommodated on the following day's flight. Please refer to the attached "Passenger Instructions for Delayed or Cancelled Flights."</p>
+        <div class="lang-div">한국어</div>
+        <p>항공기 기술적 결함으로 인해 운항이 취소되고 다음 날 항공편으로 변경 운항하게 되었습니다. 세부 사항은 하단의 탑승객 안내 절차를 참고해 주시기 바랍니다.</p>
+      </div>
+    </div>
+
+    <!-- Notice 1 -->
+    <div class="notice">
+      <div class="notice-hd" onclick="toggle(this)">
+        <div class="notice-tag">
+          <span class="badge badge-old">Notice 1</span>
+          2026/05/30 &nbsp;20:45
+        </div>
+        <span class="chev">▼</span>
+      </div>
+      <div class="notice-bd">
+        <div class="lang-div">中文</div>
+        <p>因航空器維修作業，預計需時約1小時。將提供仁川機場內餐飲券（限當日一次，限一家餐廳）。用餐後請於22:00前返回登機門。</p>
+        <div class="lang-div">English</div>
+        <p>Due to aircraft maintenance, a ~1 hour delay is expected. Meal vouchers valid at Incheon Airport will be provided (single-use, one restaurant only). Please return to the boarding gate by 22:00.</p>
+        <div class="lang-div">한국어</div>
+        <p>항공기 정비로 약 1시간 지연 예정입니다. 인천공항 내 밀쿠폰을 제공하며(당일 1회, 1매장 한정), 22:00까지 게이트로 복귀해 주시기 바랍니다.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 탑승객 안내 절차 -->
+  <div class="section">
+    <div class="sec-label">📋 탑승객 안내 절차 / Passenger Instructions</div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">STEP 01</div>
+        <div class="step-ico">🛍️</div>
+        <div class="step-ttl">면세품 신고 / Duty-Free</div>
+        <div class="step-desc">
+          구매금액 <strong>USD 800 초과</strong> 시 세관 신고 및 반납 절차 필요.<br>직원 안내에 따라 서류 작성.<br><br>
+          Customs declaration required if duty-free purchases exceed <strong>USD 800</strong>.
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 02</div>
+        <div class="step-ico">🛂</div>
+        <div class="step-ttl">재입국 심사 / Immigration</div>
+        <div class="step-desc">
+          <strong>20~30명</strong>씩 순차 진행.<br>직원 안내에 따라 이동.<br><br>
+          Re-entry immigration in groups of <strong>20–30</strong> passengers.
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 03</div>
+        <div class="step-ico">🧳</div>
+        <div class="step-ttl">수하물 수취 / Baggage</div>
+        <div class="step-desc">
+          수하물 수취대 <strong>[ &nbsp; ]</strong>번에서 위탁 수하물 수령.<br><br>
+          Collect checked baggage from carousel <strong>[ &nbsp; ]</strong>.
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 04</div>
+        <div class="step-ico">🚌</div>
+        <div class="step-ttl">호텔 이동 / Hotel Shuttle</div>
+        <div class="step-desc">
+          1층 <strong>[ &nbsp; ]</strong>번 출구 셔틀 탑승. 조식 포함.<br>자택 귀가 희망 시 직원에게 문의.<br><br>
+          Shuttle from Exit <strong>[ &nbsp; ]</strong>, 1F. Breakfast included.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 호텔 -->
+  <div class="section">
+    <div class="sec-label">🏨 호텔 안내 / Hotel Information</div>
+    <div class="hotel-card">
+      <div class="hotel-name">Grand Hyatt Incheon</div>
+      <div class="hotel-meta">
+        <span>🕐 셔틀 30분 간격 운행</span>
+        <span>☕ 조식 포함</span>
+        <span>🚌 T1행 05:30 – 22:00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 유용한 링크 -->
+  <div class="section">
+    <div class="sec-label">🔗 유용한 링크 / Useful Links</div>
+    <div class="link-row">
+      <a class="link-btn" href="https://booking.evaair.com/flyeva/eva/b2c/flight-status-file-inqury.aspx?lang=en-global" target="_blank">
+        📄 지연 증명서 신청 / Flight Certificate
+      </a>
+      <a class="link-btn" href="https://www.evaair.com/en-hk/website-disclaimer/contingency-plan/flights-to-and-from-korea/" target="_blank">
+        📋 Contingency Plan
+      </a>
+      <a class="link-btn" href="https://www.hyatt.com/grand-hyatt/en-US/inche-grand-hyatt-incheon" target="_blank">
+        🏨 Grand Hyatt Incheon
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function toggle(hd) {
+  var bd = hd.nextElementSibling;
+  var chev = hd.querySelector('.chev');
+  var isOpen = bd.classList.contains('open');
+  bd.style.display = isOpen ? 'none' : 'block';
+  bd.classList.toggle('open', !isOpen);
+  chev.classList.toggle('open', !isOpen);
+}
+</script>
+</body>
+</html>
